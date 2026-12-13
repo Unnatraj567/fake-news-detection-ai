@@ -71,9 +71,10 @@ function isValidURL(url) {
 
     try {
 
-        new URL(url);
+        const parsed = new URL(url);
 
-        return true;
+        return (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+            Boolean(parsed.hostname) && !parsed.username && !parsed.password;
 
     }
 
@@ -119,12 +120,12 @@ function resetResults() {
 
     sentimentBar.style.width = "0%";
 
-    sentimentBar.innerHTML = "0%";
+    sentimentBar.textContent = "0%";
 
     sentimentBar.className = "progress-bar bg-warning";
 
-    sentimentLabel.innerHTML = "Waiting for analysis...";
-    sentimentPercentage.innerHTML = "0%";
+    sentimentLabel.textContent = "Waiting for analysis...";
+    sentimentPercentage.textContent = "0%";
 
 }
 
@@ -164,7 +165,7 @@ clearBtn.addEventListener("click", () => {
 
     articleText.value = "";
 
-    characterCount.innerHTML = "0 Characters";
+    characterCount.textContent = "0 Characters";
 
     resetResults();
 
@@ -181,55 +182,55 @@ function updateUI(data = {}) {
     const sentimentText = normalizeSentiment(data.sentiment);
     const sentimentPercent = normalizePercentage(data.percentage, 50);
 
-    summaryResult.innerHTML = data.summary || "No summary available.";
+    summaryResult.textContent = data.summary || "No summary available.";
 
-    grammarResult.innerHTML = data.grammar || "No grammar correction available.";
+    grammarResult.textContent = data.grammar || "No grammar correction available.";
 
     /* NLP RESULT */
 
     if (data.nlp) {
 
-    nlpSentiment.innerHTML =
+    nlpSentiment.textContent =
         data.nlp.sentiment || "Unknown";
 
-    nlpConfidence.innerHTML =
+    nlpConfidence.textContent =
         (data.nlp.confidence ?? 0) + "%";
 
     nlpModel.innerHTML = "DistilBERT";
 
 }
 
-    authenticityScore.innerHTML =
+    authenticityScore.textContent =
         (data.authenticity ?? 0) + "%";
 
-    fakeProbability.innerHTML =
+    fakeProbability.textContent =
         (data.fakeProbability ?? 0) + "%";
 
-    confidenceScore.innerHTML =
+    confidenceScore.textContent =
         (data.confidence ?? 0) + "%";
 
-    riskLevel.innerHTML =
+    riskLevel.textContent =
         data.risk || "Unknown";
 
-    biasLevel.innerHTML =
+    biasLevel.textContent =
         data.bias || "Unknown";
 
     clickbaitBar.style.width =
         (data.clickbait ?? 0) + "%";
 
-    clickbaitBar.innerHTML =
+    clickbaitBar.textContent =
         (data.clickbait ?? 0) + "%";
 
-    aiExplanation.innerHTML =
+    aiExplanation.textContent =
         data.explanation || "No AI explanation available.";
 
-    sentimentLabel.innerHTML = sentimentText;
-    sentimentPercentage.innerHTML = sentimentPercent + "%";
+    sentimentLabel.textContent = sentimentText;
+    sentimentPercentage.textContent = sentimentPercent + "%";
 
     sentimentBar.style.width =
         sentimentPercent + "%";
 
-    sentimentBar.innerHTML =
+    sentimentBar.textContent =
         sentimentPercent + "%";
 
     if (sentimentText === "Positive") {
@@ -285,6 +286,8 @@ extractBtn.addEventListener("click", async () => {
 
     try {
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 20000);
         const response = await fetch(
 
             `${API_URL}/api/extract`,
@@ -292,6 +295,7 @@ extractBtn.addEventListener("click", async () => {
             {
 
                 method: "POST",
+                signal: controller.signal,
 
                 headers: {
 
@@ -310,8 +314,9 @@ extractBtn.addEventListener("click", async () => {
         );
 
         const data = await response.json();
+        clearTimeout(timeoutId);
 
-        if (!data.success) {
+        if (!response.ok || !data.success) {
 
             throw new Error(data.message);
 
@@ -319,7 +324,7 @@ extractBtn.addEventListener("click", async () => {
 
         articleText.value = data.content;
 
-        characterCount.innerHTML =
+        characterCount.textContent =
             `${articleText.value.length} Characters`;
 
         alert("Article extracted successfully.");
@@ -330,7 +335,7 @@ extractBtn.addEventListener("click", async () => {
 
         console.error(error);
 
-        alert(error.message || "Unable to extract article.");
+        alert(error.name === "AbortError" ? "Extraction timed out. Please try again." : (error.message || "Unable to extract article."));
 
     }
 
@@ -384,6 +389,7 @@ analyzeBtn.addEventListener("click", async () => {
     {
 
         method: "POST",
+        signal: controller.signal,
 
         headers: {
 
@@ -404,8 +410,9 @@ analyzeBtn.addEventListener("click", async () => {
 );
 
         const data = await response.json();
+        clearTimeout(timeoutId);
 
-        if (!data.success) {
+        if (!response.ok || !data.success) {
 
             throw new Error(data.message);
 
@@ -437,7 +444,7 @@ analyzeBtn.addEventListener("click", async () => {
 
         console.error(error);
 
-        alert(error.message || "Analysis failed.");
+        alert(error.name === "AbortError" ? "Analysis timed out. Please try again." : (error.message || "Analysis failed."));
 
     }
 
