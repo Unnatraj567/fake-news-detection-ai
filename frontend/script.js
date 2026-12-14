@@ -380,7 +380,12 @@ analyzeBtn.addEventListener("click", async () => {
     analyzeBtn.innerHTML =
         '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
 
+    let timeoutId;
+
     try {
+
+        const controller = new AbortController();
+        timeoutId = setTimeout(() => controller.abort(), 60000);
 
        const response = await fetch(
 
