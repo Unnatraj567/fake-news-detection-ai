@@ -1226,3 +1226,140 @@ z-index:2;
    END OF FILE
 ========================================================== */
 
+
+
+/* ==========================================================
+   Login / Sign Up
+========================================================== */
+
+.nav-auth{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-left:14px;
+}
+
+.btn-auth-login,
+.btn-auth-signup{
+    border-radius:999px;
+    padding:8px 20px;
+    font-weight:600;
+    font-size:.95rem;
+    border:1px solid var(--primary);
+    transition:.25s;
+}
+
+.btn-auth-login{
+    color:var(--text);
+    background:transparent;
+}
+
+.btn-auth-login:hover{
+    background:var(--glass);
+    color:var(--text);
+    border-color:var(--primary);
+}
+
+.btn-auth-signup{
+    color:#fff;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    border-color:transparent;
+}
+
+.btn-auth-signup:hover{
+    color:#fff;
+    transform:translateY(-1px);
+    box-shadow:0 8px 20px rgba(59,130,246,.35);
+}
+
+.btn-auth-signup:disabled{
+    opacity:.7;
+}
+
+.nav-user{
+    color:var(--text-light);
+    font-weight:500;
+}
+
+.auth-modal .modal-content{
+    background:var(--card);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+}
+
+.auth-modal .modal-header{
+    border-bottom:1px solid var(--border);
+}
+
+.auth-modal .form-control{
+    background:var(--background);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:11px 14px;
+}
+
+.auth-modal .form-control:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 .2rem rgba(59,130,246,.25);
+}
+
+.auth-modal .form-control.is-invalid{
+    border-color:var(--danger);
+}
+
+.password-wrap{
+    position:relative;
+}
+
+.password-wrap .form-control{
+    padding-right:44px;
+}
+
+.toggle-pass{
+    position:absolute;
+    right:6px;
+    top:50%;
+    transform:translateY(-50%);
+    background:none;
+    border:0;
+    color:var(--text-light);
+    padding:6px 10px;
+}
+
+.auth-hint{
+    color:var(--text-light);
+    display:block;
+    margin-top:4px;
+}
+
+.auth-error{
+    background:rgba(239,68,68,.12);
+    border:1px solid var(--danger);
+    color:#fecaca;
+    border-radius:12px;
+    padding:10px 14px;
+    margin-bottom:14px;
+    font-size:.92rem;
+}
+
+.auth-switch{
+    text-align:center;
+    margin:18px 0 0;
+    color:var(--text-light);
+}
+
+.auth-switch a{
+    color:var(--primary);
+    text-decoration:none;
+    font-weight:600;
+}
+
+@media (max-width:991px){
+    .nav-auth{
+        margin:12px 0 4px;
+        flex-wrap:wrap;
+    }
+}
