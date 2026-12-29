@@ -61,7 +61,11 @@ const aiExplanation = document.getElementById("aiExplanation");
    Backend API URL
 ========================================================== */
 
-const API_URL = "https://fake-news-detection-ai-ten.vercel.app";
+// Local development uses the frontend served by Express.
+const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+const API_URL = isLocal
+    ? window.location.origin
+    : "https://fake-news-detection-ai-ten.vercel.app";
 /* ==========================================================
    Character Counter
 ========================================================== */

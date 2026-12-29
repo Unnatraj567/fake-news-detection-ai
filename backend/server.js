@@ -4,7 +4,7 @@
 ========================================================== */
 
 const express = require("express");
-const cors = require("cors");
+const { createApiCors } = require("./middleware/apiCors");
 const path = require("path");
 
 require("dotenv").config();
@@ -26,7 +26,7 @@ const PORT = process.env.PORT || 3000;
    Middlewares
 ========================================================== */
 
-app.use(cors());
+app.use("/api", createApiCors());
 
 app.use((req, res, next) => {
 
