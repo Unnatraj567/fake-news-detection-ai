@@ -9,6 +9,17 @@
    DOM Elements
 ========================================================== */
 
+document.getElementById("startAnalysisBtn").addEventListener("click", () => {
+    document.getElementById("analysis").scrollIntoView({ behavior: "smooth" });
+});
+
+function setButtonLabel(button, iconClass, label) {
+    const icon = document.createElement("i");
+    icon.className = iconClass;
+    icon.setAttribute("aria-hidden", "true");
+    button.replaceChildren(icon, " " + label);
+}
+
 const newsUrl = document.getElementById("newsUrl");
 const articleText = document.getElementById("articleText");
 
@@ -20,7 +31,6 @@ const loading = document.getElementById("loading");
 const resultSection = document.getElementById("resultSection");
 
 const summaryResult = document.getElementById("summaryResult");
-const sentimentResult = document.getElementById("sentimentResult");
 const grammarResult = document.getElementById("grammarResult");
 
 const nlpSentiment = document.getElementById("nlpSentiment");
@@ -112,11 +122,11 @@ function hideLoading() {
 
 function resetResults() {
 
-    summaryResult.innerHTML = "";
+    summaryResult.textContent = "";
 
-    grammarResult.innerHTML = "";
+    grammarResult.textContent = "";
 
-    sentimentResult.innerHTML = "";
+
 
     sentimentBar.style.width = "0%";
 
@@ -196,7 +206,7 @@ function updateUI(data = {}) {
     nlpConfidence.textContent =
         (data.nlp.confidence ?? 0) + "%";
 
-    nlpModel.innerHTML = "DistilBERT";
+    nlpModel.textContent = "DistilBERT";
 
 }
 
@@ -281,8 +291,7 @@ extractBtn.addEventListener("click", async () => {
 
     extractBtn.disabled = true;
 
-    extractBtn.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin"></i> Extracting...';
+    setButtonLabel(extractBtn, "fa-solid fa-spinner fa-spin", "Extracting...");
 
     try {
 
@@ -343,8 +352,7 @@ extractBtn.addEventListener("click", async () => {
 
         extractBtn.disabled = false;
 
-        extractBtn.innerHTML =
-            '<i class="fa-solid fa-link"></i> Extract Article';
+        setButtonLabel(extractBtn, "fa-solid fa-link", "Extract Article");
 
     }
 
@@ -377,8 +385,7 @@ analyzeBtn.addEventListener("click", async () => {
 
     analyzeBtn.disabled = true;
 
-    analyzeBtn.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+    setButtonLabel(analyzeBtn, "fa-solid fa-spinner fa-spin", "Analyzing...");
 
     let timeoutId;
 
@@ -457,8 +464,7 @@ analyzeBtn.addEventListener("click", async () => {
 
         analyzeBtn.disabled = false;
 
-        analyzeBtn.innerHTML =
-            '<i class="fa-solid fa-robot"></i> Analyze Article';
+        setButtonLabel(analyzeBtn, "fa-solid fa-robot", "Analyze Article");
 
     }
 

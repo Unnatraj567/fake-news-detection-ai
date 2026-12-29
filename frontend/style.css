@@ -1363,3 +1363,7 @@ z-index:2;
         flex-wrap:wrap;
     }
 }
+
+#clickbaitBar {
+    width: 0%;
+}

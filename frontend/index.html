@@ -3,6 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js; script-src-attr 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; connect-src 'self' https://fake-news-detection-ai-ten.vercel.app; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://images.unsplash.com">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Fake News Detection AI</title>
@@ -20,12 +22,6 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
 
-    <style>
-        /* Move inline styles to a CSS rule */
-        #clickbaitBar {
-            width: 0%;
-        }
-    </style>
 
 </head>
 
@@ -151,7 +147,7 @@
                     </p>
 
                     <button class="btn btn-primary btn-lg"
-                        onclick="document.getElementById('analysis').scrollIntoView({behavior:'smooth'})">
+                        id="startAnalysisBtn" type="button">
 
                         Start Analysis
 
