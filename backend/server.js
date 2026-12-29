@@ -13,6 +13,7 @@ const analyzeRoute = require("./routes/analyze");
 const extractRoute = require("./routes/extract");
 
 const { installRateLimits } = require("./middleware/rateLimits");
+const { installInputValidation } = require("./middleware/inputValidation");
 const app = express();
 
 /* ==========================================================
@@ -49,19 +50,7 @@ app.use((req, res, next) => {
 });
 
 installRateLimits(app);
-
-app.use(
-    express.json({
-        limit: "10mb"
-    })
-);
-
-app.use(
-    express.urlencoded({
-        extended: true,
-        limit: "10mb"
-    })
-);
+installInputValidation(app);
 
 /* ==========================================================
    Serve Frontend

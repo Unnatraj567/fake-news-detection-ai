@@ -281,6 +281,11 @@ extractBtn.addEventListener("click", async () => {
 
     }
 
+    if (url.length > 2048) {
+        alert("Please use a URL of 2,048 characters or fewer.");
+        return;
+    }
+
     if (!isValidURL(url)) {
 
         alert("Please enter a valid URL.");
@@ -367,13 +372,13 @@ analyzeBtn.addEventListener("click", async () => {
 
     if (article.length > 20000) {
 
-        alert("Article is too large. Only the first 20,000 characters will be analyzed.");
+        alert("Please shorten the article to 20,000 characters or fewer.");
 
         return;
 
     }
 
-    if (article === "") {
+    if (!/[^\s\p{Cf}]/u.test(article)) {
 
         alert("Please paste or extract a news article.");
 
@@ -394,32 +399,12 @@ analyzeBtn.addEventListener("click", async () => {
         const controller = new AbortController();
         timeoutId = setTimeout(() => controller.abort(), 60000);
 
-       const response = await fetch(
-
-    `${API_URL}/api/analyze`,
-
-    {
-
-        method: "POST",
-        signal: controller.signal,
-
-        headers: {
-
-            "Content-Type": "application/json"
-
-        },
-
-        body: JSON.stringify({
-
-            article: article.substring(0, 20000),
-
-            url: newsUrl.value.trim()
-
-        })
-
-    }
-
-);
+        const response = await fetch(`${API_URL}/api/analyze`, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ article })
+        });
 
         const data = await response.json();
         clearTimeout(timeoutId);

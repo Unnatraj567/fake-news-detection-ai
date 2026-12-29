@@ -1,3 +1,4 @@
+const { validateInput } = require("../middleware/inputValidation");
 const express = require("express");
 
 const router = express.Router();
@@ -9,45 +10,11 @@ const { analyzeWithNLP } = require("../services/nlp");
    POST /api/analyze
 ============================================ */
 
-router.post("/", async (req, res) => {
+router.post("/", validateInput("article"), async (req, res) => {
 
     try {
 
-        const { article, url } = req.body;
-
-        /* ----------------------------------------
-           Check Article / URL
-        ---------------------------------------- */
-
-        if (!article && !url) {
-
-            return res.status(400).json({
-
-                success: false,
-
-                message: "Article or URL is required."
-
-            });
-
-        }
-
-        /* ----------------------------------------
-           Article Text
-        ---------------------------------------- */
-
-        const text = article || "";
-
-        if (text.trim() === "") {
-
-            return res.status(400).json({
-
-                success: false,
-
-                message: "Article text is empty."
-
-            });
-
-        }
+        const text = req.body.article;
 
         /* ----------------------------------------
            NLP Analysis
@@ -56,18 +23,12 @@ router.post("/", async (req, res) => {
 
         const nlpResult = await analyzeWithNLP(text);
 
-        console.log("NLP Response:");
-        console.log(nlpResult);
-
         /* ----------------------------------------
            Gemini AI Analysis
            Gemini works independently
         ---------------------------------------- */
 
         const result = await analyzeArticle(text);
-
-        console.log("Gemini Response:");
-        console.log(result);
 
         /* ----------------------------------------
            Send Both Results to Frontend

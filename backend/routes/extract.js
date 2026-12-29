@@ -1,9 +1,10 @@
+const { validateInput } = require("../middleware/inputValidation");
 const express = require("express");
 const { extractArticle } = require("../utils/articleExtractor");
 const { ArticleFetchError } = require("../utils/safeArticleFetch");
 const router = express.Router();
 
-router.post("/", async (req, res) => {
+router.post("/", validateInput("url"), async (req, res) => {
     try {
         const url = req.body?.url;
         return res.json(await extractArticle(url));
