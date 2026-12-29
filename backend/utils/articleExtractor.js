@@ -1,68 +1,21 @@
-const axios = require("axios");
 const { JSDOM } = require("jsdom");
 const { Readability } = require("@mozilla/readability");
+const { fetchPublicArticle, ArticleFetchError } = require("./safeArticleFetch");
 
 async function extractArticle(url) {
-
+    const page = await fetchPublicArticle(url);
+    if (page.type === "text/plain") {
+        if (!page.html.trim()) throw new ArticleFetchError("The article is empty.", 422);
+        return { success: true, title: "", content: page.html };
+    }
+    const dom = new JSDOM(page.html, { url: page.url });
     try {
-
-        const response = await axios.get(url, {
-
-            headers: {
-
-                "User-Agent":
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-
-            }
-
-        });
-
-        const dom = new JSDOM(response.data, {
-
-            url
-
-        });
-
-        const reader = new Readability(dom.window.document);
-
-        const article = reader.parse();
-
-        if (!article) {
-
-            throw new Error("Article not found.");
-
+        const article = new Readability(dom.window.document).parse();
+        if (!article || !article.textContent || !article.textContent.trim()) {
+            throw new ArticleFetchError("No readable article found. Try pasting the text.", 422);
         }
-
-        return {
-
-            success: true,
-
-            title: article.title,
-
-            content: article.textContent
-
-        };
-
-    }
-
-    catch (error) {
-
-        console.log(error);
-
-        return {
-
-            success: false,
-
-            message: "Unable to extract article."
-
-        };
-
-    }
-
+        return { success: true, title: article.title, content: article.textContent };
+    } finally { dom.window.close(); }
 }
 
-module.exports = {
-
-    extractArticle
-
-};
+module.exports = { extractArticle };
