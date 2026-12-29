@@ -12,6 +12,7 @@ require("dotenv").config();
 const analyzeRoute = require("./routes/analyze");
 const extractRoute = require("./routes/extract");
 
+const { installRateLimits } = require("./middleware/rateLimits");
 const app = express();
 
 /* ==========================================================
@@ -46,6 +47,8 @@ app.use((req, res, next) => {
     next();
 
 });
+
+installRateLimits(app);
 
 app.use(
     express.json({
