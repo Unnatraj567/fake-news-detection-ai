@@ -4,6 +4,7 @@
 ========================================================== */
 
 const express = require("express");
+const { securityHeaders } = require("./middleware/securityHeaders");
 const { createApiCors } = require("./middleware/apiCors");
 const path = require("path");
 
@@ -26,6 +27,7 @@ const PORT = process.env.PORT || 3000;
    Middlewares
 ========================================================== */
 
+app.use(securityHeaders());
 app.use("/api", createApiCors());
 
 app.use((req, res, next) => {
