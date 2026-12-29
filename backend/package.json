@@ -20,13 +20,13 @@
     "license": "MIT",
     "dependencies": {
         "@google/genai": "^2.10.0",
-        "@huggingface/transformers": "^4.2.0",
+        "@huggingface/transformers": "^4.4.0",
         "@mozilla/readability": "^0.6.0",
-        "axios": "^1.11.0",
+        "axios": "^1.23.0",
         "cors": "^2.8.5",
         "dotenv": "^16.6.1",
-        "express": "^4.21.2",
-        "jsdom": "^26.1.0",
+        "express": "^4.22.3",
+        "jsdom": "^31.3.0",
         "node-fetch": "^3.3.2"
     },
     "devDependencies": {
