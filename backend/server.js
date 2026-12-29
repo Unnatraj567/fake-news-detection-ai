@@ -4,14 +4,17 @@
 ========================================================== */
 
 const express = require("express");
-const cors = require("cors");
+const { securityHeaders } = require("./middleware/securityHeaders");
+const { createApiCors } = require("./middleware/apiCors");
 const path = require("path");
 
-require("dotenv").config();
+require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 
 const analyzeRoute = require("./routes/analyze");
 const extractRoute = require("./routes/extract");
 
+const { installRateLimits } = require("./middleware/rateLimits");
+const { installInputValidation } = require("./middleware/inputValidation");
 const app = express();
 
 /* ==========================================================
@@ -24,7 +27,8 @@ const PORT = process.env.PORT || 3000;
    Middlewares
 ========================================================== */
 
-app.use(cors());
+app.use(securityHeaders());
+app.use("/api", createApiCors());
 
 app.use((req, res, next) => {
 
@@ -47,18 +51,8 @@ app.use((req, res, next) => {
 
 });
 
-app.use(
-    express.json({
-        limit: "10mb"
-    })
-);
-
-app.use(
-    express.urlencoded({
-        extended: true,
-        limit: "10mb"
-    })
-);
+installRateLimits(app);
+installInputValidation(app);
 
 /* ==========================================================
    Serve Frontend
@@ -129,7 +123,7 @@ app.listen(PORT, "0.0.0.0", () => {
     if (error.code === "EADDRINUSE") {
         console.error(`❌ Port ${PORT} is already in use.`);
     } else {
-        console.error("❌ Server Error:", error);
+        console.error("❌ Server startup failed.");
     }
 });
 // app.listen(

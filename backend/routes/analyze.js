@@ -1,53 +1,22 @@
+const { validateInput } = require("../middleware/inputValidation");
 const express = require("express");
 
 const router = express.Router();
 
-const { analyzeArticle } = require("../services/gemini");
+const { analyzeArticle, requireGeminiKey, AnalysisUnavailable } = require("../services/gemini");
 const { analyzeWithNLP } = require("../services/nlp");
 
 /* ============================================
    POST /api/analyze
 ============================================ */
 
-router.post("/", async (req, res) => {
+router.post("/", validateInput("article"), async (req, res) => {
 
     try {
 
-        const { article, url } = req.body;
-
-        /* ----------------------------------------
-           Check Article / URL
-        ---------------------------------------- */
-
-        if (!article && !url) {
-
-            return res.status(400).json({
-
-                success: false,
-
-                message: "Article or URL is required."
-
-            });
-
-        }
-
-        /* ----------------------------------------
-           Article Text
-        ---------------------------------------- */
-
-        const text = article || "";
-
-        if (text.trim() === "") {
-
-            return res.status(400).json({
-
-                success: false,
-
-                message: "Article text is empty."
-
-            });
-
-        }
+        // Skip model loading if analysis is not configured.
+        requireGeminiKey();
+        const text = req.body.article;
 
         /* ----------------------------------------
            NLP Analysis
@@ -56,18 +25,12 @@ router.post("/", async (req, res) => {
 
         const nlpResult = await analyzeWithNLP(text);
 
-        console.log("NLP Response:");
-        console.log(nlpResult);
-
         /* ----------------------------------------
            Gemini AI Analysis
            Gemini works independently
         ---------------------------------------- */
 
         const result = await analyzeArticle(text);
-
-        console.log("Gemini Response:");
-        console.log(result);
 
         /* ----------------------------------------
            Send Both Results to Frontend
@@ -111,7 +74,14 @@ router.post("/", async (req, res) => {
 
     catch (error) {
 
-        console.error("Analysis Error:", error);
+        if (error instanceof AnalysisUnavailable) {
+            console.error(error.status === 503 ? "Gemini configuration missing or invalid." : "Gemini request failed.");
+            return res.status(error.status).json({
+                success: false,
+                message: "AI analysis is temporarily unavailable. Please try again later."
+            });
+        }
+        console.error("Analysis failed.");
 
         return res.status(500).json({
 

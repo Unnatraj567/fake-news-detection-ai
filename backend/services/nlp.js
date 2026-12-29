@@ -90,7 +90,7 @@ async function analyzeWithNLP(article) {
 
     catch (error) {
 
-        console.error("NLP Error:", error);
+        console.error("NLP analysis failed.");
 
         return {
 

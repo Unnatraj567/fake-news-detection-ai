@@ -1,47 +1,20 @@
+const { validateInput } = require("../middleware/inputValidation");
 const express = require("express");
-
+const { extractArticle } = require("../utils/articleExtractor");
+const { ArticleFetchError } = require("../utils/safeArticleFetch");
 const router = express.Router();
 
-const { extractArticle } = require("../utils/articleExtractor");
-
-router.post("/", async (req, res) => {
-
+router.post("/", validateInput("url"), async (req, res) => {
     try {
-
-        const { url } = req.body;
-
-        if (!url) {
-
-            return res.status(400).json({
-
-                success: false,
-
-                message: "URL is required."
-
-            });
-
+        const url = req.body?.url;
+        return res.json(await extractArticle(url));
+    } catch (error) {
+        if (error instanceof ArticleFetchError) {
+            return res.status(error.status).json({ success: false, message: error.message });
         }
-
-        const article = await extractArticle(url);
-
-        return res.json(article);
-
+        console.error("Extraction failed:", error.name);
+        return res.status(500).json({ success: false, message: "Unable to extract article." });
     }
-
-    catch (error) {
-
-        console.error(error);
-
-        return res.status(500).json({
-
-            success: false,
-
-            message: "Internal Server Error"
-
-        });
-
-    }
-
 });
 
 module.exports = router;

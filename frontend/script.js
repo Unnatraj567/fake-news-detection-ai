@@ -9,6 +9,17 @@
    DOM Elements
 ========================================================== */
 
+document.getElementById("startAnalysisBtn").addEventListener("click", () => {
+    document.getElementById("analysis").scrollIntoView({ behavior: "smooth" });
+});
+
+function setButtonLabel(button, iconClass, label) {
+    const icon = document.createElement("i");
+    icon.className = iconClass;
+    icon.setAttribute("aria-hidden", "true");
+    button.replaceChildren(icon, " " + label);
+}
+
 const newsUrl = document.getElementById("newsUrl");
 const articleText = document.getElementById("articleText");
 
@@ -20,7 +31,6 @@ const loading = document.getElementById("loading");
 const resultSection = document.getElementById("resultSection");
 
 const summaryResult = document.getElementById("summaryResult");
-const sentimentResult = document.getElementById("sentimentResult");
 const grammarResult = document.getElementById("grammarResult");
 
 const nlpSentiment = document.getElementById("nlpSentiment");
@@ -51,7 +61,11 @@ const aiExplanation = document.getElementById("aiExplanation");
    Backend API URL
 ========================================================== */
 
-const API_URL = "https://fake-news-detection-ai-ten.vercel.app";
+// Local development uses the frontend served by Express.
+const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+const API_URL = isLocal
+    ? window.location.origin
+    : "https://fake-news-detection-ai-ten.vercel.app";
 /* ==========================================================
    Character Counter
 ========================================================== */
@@ -112,11 +126,11 @@ function hideLoading() {
 
 function resetResults() {
 
-    summaryResult.innerHTML = "";
+    summaryResult.textContent = "";
 
-    grammarResult.innerHTML = "";
+    grammarResult.textContent = "";
 
-    sentimentResult.innerHTML = "";
+
 
     sentimentBar.style.width = "0%";
 
@@ -196,7 +210,7 @@ function updateUI(data = {}) {
     nlpConfidence.textContent =
         (data.nlp.confidence ?? 0) + "%";
 
-    nlpModel.innerHTML = "DistilBERT";
+    nlpModel.textContent = "DistilBERT";
 
 }
 
@@ -271,6 +285,11 @@ extractBtn.addEventListener("click", async () => {
 
     }
 
+    if (url.length > 2048) {
+        alert("Please use a URL of 2,048 characters or fewer.");
+        return;
+    }
+
     if (!isValidURL(url)) {
 
         alert("Please enter a valid URL.");
@@ -281,8 +300,7 @@ extractBtn.addEventListener("click", async () => {
 
     extractBtn.disabled = true;
 
-    extractBtn.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin"></i> Extracting...';
+    setButtonLabel(extractBtn, "fa-solid fa-spinner fa-spin", "Extracting...");
 
     try {
 
@@ -343,8 +361,7 @@ extractBtn.addEventListener("click", async () => {
 
         extractBtn.disabled = false;
 
-        extractBtn.innerHTML =
-            '<i class="fa-solid fa-link"></i> Extract Article';
+        setButtonLabel(extractBtn, "fa-solid fa-link", "Extract Article");
 
     }
 
@@ -359,13 +376,13 @@ analyzeBtn.addEventListener("click", async () => {
 
     if (article.length > 20000) {
 
-        alert("Article is too large. Only the first 20,000 characters will be analyzed.");
+        alert("Please shorten the article to 20,000 characters or fewer.");
 
         return;
 
     }
 
-    if (article === "") {
+    if (!/[^\s\p{Cf}]/u.test(article)) {
 
         alert("Please paste or extract a news article.");
 
@@ -377,8 +394,7 @@ analyzeBtn.addEventListener("click", async () => {
 
     analyzeBtn.disabled = true;
 
-    analyzeBtn.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+    setButtonLabel(analyzeBtn, "fa-solid fa-spinner fa-spin", "Analyzing...");
 
     let timeoutId;
 
@@ -387,32 +403,12 @@ analyzeBtn.addEventListener("click", async () => {
         const controller = new AbortController();
         timeoutId = setTimeout(() => controller.abort(), 60000);
 
-       const response = await fetch(
-
-    `${API_URL}/api/analyze`,
-
-    {
-
-        method: "POST",
-        signal: controller.signal,
-
-        headers: {
-
-            "Content-Type": "application/json"
-
-        },
-
-        body: JSON.stringify({
-
-            article: article.substring(0, 20000),
-
-            url: newsUrl.value.trim()
-
-        })
-
-    }
-
-);
+        const response = await fetch(`${API_URL}/api/analyze`, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ article })
+        });
 
         const data = await response.json();
         clearTimeout(timeoutId);
@@ -445,9 +441,8 @@ analyzeBtn.addEventListener("click", async () => {
 
     catch (error) {
 
-        hideLoading();
-
-        console.error(error);
+        loading.classList.add("d-none");
+        resultSection.classList.add("d-none");
 
         alert(error.name === "AbortError" ? "Analysis timed out. Please try again." : (error.message || "Analysis failed."));
 
@@ -457,8 +452,7 @@ analyzeBtn.addEventListener("click", async () => {
 
         analyzeBtn.disabled = false;
 
-        analyzeBtn.innerHTML =
-            '<i class="fa-solid fa-robot"></i> Analyze Article';
+        setButtonLabel(analyzeBtn, "fa-solid fa-robot", "Analyze Article");
 
     }
 
