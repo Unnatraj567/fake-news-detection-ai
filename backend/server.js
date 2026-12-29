@@ -7,7 +7,7 @@ const express = require("express");
 const { createApiCors } = require("./middleware/apiCors");
 const path = require("path");
 
-require("dotenv").config();
+require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 
 const analyzeRoute = require("./routes/analyze");
 const extractRoute = require("./routes/extract");
@@ -121,7 +121,7 @@ app.listen(PORT, "0.0.0.0", () => {
     if (error.code === "EADDRINUSE") {
         console.error(`❌ Port ${PORT} is already in use.`);
     } else {
-        console.error("❌ Server Error:", error);
+        console.error("❌ Server startup failed.");
     }
 });
 // app.listen(

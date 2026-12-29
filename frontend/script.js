@@ -441,9 +441,8 @@ analyzeBtn.addEventListener("click", async () => {
 
     catch (error) {
 
-        hideLoading();
-
-        console.error(error);
+        loading.classList.add("d-none");
+        resultSection.classList.add("d-none");
 
         alert(error.name === "AbortError" ? "Analysis timed out. Please try again." : (error.message || "Analysis failed."));
 

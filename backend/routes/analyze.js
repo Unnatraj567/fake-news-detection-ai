@@ -3,7 +3,7 @@ const express = require("express");
 
 const router = express.Router();
 
-const { analyzeArticle } = require("../services/gemini");
+const { analyzeArticle, requireGeminiKey, AnalysisUnavailable } = require("../services/gemini");
 const { analyzeWithNLP } = require("../services/nlp");
 
 /* ============================================
@@ -14,6 +14,8 @@ router.post("/", validateInput("article"), async (req, res) => {
 
     try {
 
+        // Skip model loading if analysis is not configured.
+        requireGeminiKey();
         const text = req.body.article;
 
         /* ----------------------------------------
@@ -72,7 +74,14 @@ router.post("/", validateInput("article"), async (req, res) => {
 
     catch (error) {
 
-        console.error("Analysis Error:", error);
+        if (error instanceof AnalysisUnavailable) {
+            console.error(error.status === 503 ? "Gemini configuration missing or invalid." : "Gemini request failed.");
+            return res.status(error.status).json({
+                success: false,
+                message: "AI analysis is temporarily unavailable. Please try again later."
+            });
+        }
+        console.error("Analysis failed.");
 
         return res.status(500).json({
 

@@ -1,13 +1,24 @@
 const { GoogleGenAI } = require("@google/genai");
 
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY
-});
+class AnalysisUnavailable extends Error {
+    constructor(status) {
+        super("AI analysis is temporarily unavailable.");
+        this.status = status;
+    }
+}
+
+function requireGeminiKey() {
+    const key = process.env.GEMINI_API_KEY?.trim();
+    if (!key || /\s/.test(key)) {
+        throw new AnalysisUnavailable(503);
+    }
+    return key;
+}
 
 async function analyzeArticle(article) {
-
+    const apiKey = requireGeminiKey();
     try {
-
+        const ai = new GoogleGenAI({ apiKey });
         const cleanArticle = article.substring(0, 12000);
 
         const prompt = `
@@ -60,33 +71,15 @@ ${cleanArticle}
         text = text.replace(/```/g, "");
         text = text.trim();
 
-        return JSON.parse(text);
-
+        const result = JSON.parse(text);
+        if (!result || typeof result.summary !== "string" || !result.summary.trim()) {
+            throw new AnalysisUnavailable(502);
+        }
+        return result;
+    } catch {
+        // Never forward SDK exceptions, request headers or provider response bodies.
+        throw new AnalysisUnavailable(502);
     }
-
-    catch (error) {
-
-        console.error("Gemini Error:");
-        console.error(error);
-
-        return {
-
-            summary: "Unable to generate summary.",
-
-            sentiment: "Neutral",
-
-            percentage: 50,
-
-            grammar: "Unable to check grammar."
-
-        };
-
-    }
-
 }
 
-module.exports = {
-
-    analyzeArticle
-
-};
+module.exports = { analyzeArticle, requireGeminiKey, AnalysisUnavailable };
